@@ -489,6 +489,73 @@ aws cognito-idp describe-user-pool-client \
 Paste the result into `web/.env.local` as `COGNITO_CLIENT_SECRET`.
 See `web/.env.local.example` for the full local-dev env shape.
 
+### Set up a new phone (widgets + Pushover)
+
+First written 2026-11-12, after a phone replacement. Nothing about the
+widgets is device-bound, so this is all client-side setup — no deploy,
+no DDB write, no code change.
+
+The two home-screen widgets are Scriptable scripts in `tools/widget/`
+that read JSON feeds authenticated by a per-user **capability token**
+living on the DDB `PROFILE` row (`USER#<sub>` / `SK=PROFILE`), not on
+the phone (see the `dynamodb-writes.ts` section comments for the
+tradeoff). The feed URLs therefore survive a phone swap unchanged —
+they only have to be pasted back in.
+
+1. **Install Scriptable, but check iCloud Drive sync first.** If the
+   scripts reappear on their own, `FEED_URL` is already filled in and
+   only step 4 is left.
+2. **Otherwise re-create both scripts** from the repo — each file's
+   header comment is its own setup doc, including the widget sizes and
+   the park-pin behavior:
+
+   | Repo file | Script name |
+   |---|---|
+   | `tools/widget/scriptable-waits.js` | MM Waits |
+   | `tools/widget/scriptable-plan.js` | MM Plan |
+
+3. **Re-copy the feed URLs**, signed in to the site on the phone, and
+   paste each over `PASTE_YOUR_FEED_URL_HERE`:
+
+   | Page | Disclosure to expand | Goes in | Token attribute |
+   |---|---|---|---|
+   | `/waits` | Phone widget setup | MM Waits | `widget_secret` |
+   | `/trips` | Phone widget setup - today's plan | MM Plan | `plan_widget_secret` |
+
+   Two separate tokens on purpose: the waits token is mintable by any
+   signed-in user (their own favorites), while the plan feed returns
+   SHARED family data and its token is only ever minted on `/trips`,
+   behind the family email allowlist. A waits token can't read the plan.
+
+4. **Add the widgets:** long-press home screen -> Scriptable widget ->
+   pick the script. Optionally pin a park on a waits widget via Edit
+   Widget -> Parameter (`epcot`, `MK`, `animal` - matching is
+   forgiving), or tap the script inside Scriptable for a picker that
+   copies the code for you. Leave the Parameter blank and the widget
+   auto-follows today's active plan.
+
+5. **Pushover** (the alert path, independent of the widgets): install
+   it and sign in to the same account. The new phone registers as a
+   device, and the user key stored on the MM profile row is
+   account-level, so nothing in Magic Monitor changes. Delete the old
+   device in the Pushover dashboard so alerts stop fanning out to it.
+   The license is per-platform on the account, not per device.
+
+**If the old phone was not wiped** (sold, traded in, lost), the feed
+URLs were sitting in plaintext in Scriptable on it. Rotate both — the
+documented revocation path is to delete the attributes and let the
+pages mint fresh ones on the next visit:
+
+```
+aws dynamodb update-item --profile watchtower --region us-east-2 \
+  --table-name DisneyData \
+  --key '{"PK":{"S":"USER#<sub>"},"SK":{"S":"PROFILE"}}' \
+  --update-expression "REMOVE widget_secret, plan_widget_secret"
+```
+
+Then redo step 3 — the URLs will have changed, and any widget still
+holding an old one gets a uniform 401.
+
 ## Known gap: the poller's baselines only refresh on deploy
 
 **Not low priority — it silently degrades short-wait alerts.** Found
