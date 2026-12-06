@@ -451,7 +451,7 @@ export class DisneyMcpStack extends cdk.Stack {
       .createAlarm(this, "McpDurationAlarm", {
         alarmName: "magic-monitor-mcp-slow",
         alarmDescription:
-          "MCP Lambda p95 duration >10s — live Scans approaching the 30s cap.",
+          "MCP Lambda p95 duration >10s - live Scans approaching the 30s cap.",
         threshold: cdk.Duration.seconds(10).toMilliseconds(),
         evaluationPeriods: 3,
         comparisonOperator:

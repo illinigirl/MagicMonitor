@@ -458,7 +458,7 @@ export class DisneyStack extends cdk.Stack {
       .createAlarm(this, "PollerStalledAlarm", {
         alarmName: "disney-poller-stalled",
         alarmDescription:
-          "Poller invoked <25 times in an hour — schedule likely stalled.",
+          "Poller invoked <25 times in an hour - schedule likely stalled.",
         threshold: 25,
         evaluationPeriods: 1,
         comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
