@@ -8,13 +8,13 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "aws-cdk": "2.1120.0",
+    "aws-cdk": "2.1149.0",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3"
   },
   "dependencies": {
-    "@aws-cdk/aws-amplify-alpha": "^2.251.0-alpha.0",
-    "aws-cdk-lib": "^2.251.0",
+    "@aws-cdk/aws-amplify-alpha": "^2.278.0-alpha.0",
+    "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.5.0"
   }
 }
