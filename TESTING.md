@@ -289,7 +289,7 @@ Trade-offs are explicit:
 | **Web app (Next.js Server Components, route handlers)** | `tsc --noEmit` typecheck + Vitest unit tests (`web/src/lib/*.test.ts`, run via `pnpm test`) covering the DDB read paths and their pagination. CI runs both in the web-typecheck job. The smoke test in RUNBOOK (`curl` the park paths, expect 200) plus the hourly canary are the runtime layer. |
 | **themeparks.wiki / Open-Meteo fetchers** | External APIs — mocking them tests the mock, not the integration. Real-world validation through production usage. |
 | **Pushover delivery** | External API. Production usage is the validation; the notifier `_send` function is straightforward and would mostly test `requests.post` behavior. |
-| **CDK stack synth** | `cdk diff` before every deploy serves as the regression check. The CDK constructs are short enough that a unit test would add little signal. |
+| **CDK stack synth** | `cdk diff` before every deploy serves as the regression check. The CDK constructs are short enough that a unit test would add little signal. One known blind spot: the default `cdk diff` *hides* non-ASCII changes ("Omitted N changes because they are likely mangled non-ASCII characters") and still prints "There were no differences" — pass `--strict` when a clean diff is load-bearing, and see the ASCII guard in the CI table. |
 
 ## CI
 
@@ -301,7 +301,7 @@ badge in the README signals current test state.
 |---|---|---|
 | `python-tests` | pytest both Python suites (poller + MCP) | Pure-function logic that the LLM trusts without re-deriving. The bar from the original test strategy. |
 | `web-typecheck` | `tsc --noEmit` against the Next.js app, then `pnpm test` (Vitest) | Catches type drift and read-path regressions (including the data-growth pagination tests) before they ship. |
-| `cdk-synth` | builds the CDK TS + `cdk synth` | Verifies the infrastructure stacks still compile to valid CloudFormation. Catches CDK regressions before deploy. |
+| `cdk-synth` | builds the CDK TS + `cdk synth`, then `tools/check_template_ascii.py` | Verifies the infrastructure stacks still compile to valid CloudFormation. Catches CDK regressions before deploy. The ASCII check fails the build on any non-ASCII character in a synthesized template: CloudFormation downgrades those on write (em-dash → `?`), so the deployed value can never match the source and every later `cdk diff` reports the same phantom change. It reads the templates, not the TypeScript, so a property nobody thought of is still covered — the 2026-10-25 hand sweep fixed stack + output descriptions and missed `AlarmDescription`. |
 
 The three jobs run in parallel (independent failures, faster
 overall feedback). Each does its own setup so one job's failure

@@ -134,3 +134,16 @@ jobs:
       - name: CDK synth
         working-directory: infra
         run: npx cdk synth --quiet
+
+      # ── Phantom-diff guard (reads the templates synth just wrote) ──
+      # Fails the build on any non-ASCII character in a synthesized
+      # template. CloudFormation downgrades those on write (em-dash ->
+      # "?"), so the deployed value can never match the source and every
+      # later `cdk diff` reports the same pending change — which the
+      # default diff then HIDES ("Omitted 1 changes because they are
+      # likely mangled non-ASCII characters"). Checks templates rather
+      # than TypeScript so a property nobody thought of is still covered;
+      # that generality is what the 2026-10-25 hand sweep lacked.
+      # python3 is preinstalled on ubuntu-latest — no setup-python needed.
+      - name: Check template ASCII
+        run: python3 tools/check_template_ascii.py
