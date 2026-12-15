@@ -9,8 +9,8 @@
 //   python3 tools/aggregate-analytics.py
 //
 // 97 rides × hourly + per-park hour×day heatmaps,
-// aggregated from 7,251,514 polls spanning
-// 2026-03-10 → 2026-12-13.
+// aggregated from 7,280,928 polls spanning
+// 2026-03-10 → 2026-12-15.
 
 import type { AnalyticsSnapshot } from "@/lib/analytics";
 import data from "./analytics-snapshot.json";
