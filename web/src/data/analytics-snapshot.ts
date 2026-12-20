@@ -8,9 +8,9 @@
 // Regenerate by re-snapshotting the Pi and running:
 //   python3 tools/aggregate-analytics.py
 //
-// 97 rides × hourly + per-park hour×day heatmaps,
-// aggregated from 7,373,921 polls spanning
-// 2026-03-10 → 2026-12-19.
+// 98 rides × hourly + per-park hour×day heatmaps,
+// aggregated from 7,398,863 polls spanning
+// 2026-03-10 → 2026-12-20.
 
 import type { AnalyticsSnapshot } from "@/lib/analytics";
 import data from "./analytics-snapshot.json";
